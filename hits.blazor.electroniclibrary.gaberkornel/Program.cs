@@ -1,6 +1,8 @@
 using hits.blazor.electroniclibrary.gaberkornel.Components;
 using hits.blazor.electroniclibrary.gaberkornel.Components.Account;
 using hits.blazor.electroniclibrary.gaberkornel.Data;
+using hits.blazor.electroniclibrary.gaberkornel.Data.Interfaces;
+using hits.blazor.electroniclibrary.gaberkornel.Data.Services;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -23,10 +25,10 @@ namespace hits.blazor.electroniclibrary.gaberkornel
             builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
 
             builder.Services.AddAuthentication(options =>
-                {
-                    options.DefaultScheme = IdentityConstants.ApplicationScheme;
-                    options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
-                })
+            {
+                options.DefaultScheme = IdentityConstants.ApplicationScheme;
+                options.DefaultSignInScheme = IdentityConstants.ExternalScheme;
+            })
                 .AddIdentityCookies();
 
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
@@ -40,6 +42,8 @@ namespace hits.blazor.electroniclibrary.gaberkornel
                 .AddDefaultTokenProviders();
 
             builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
+            // Регистрируем сервис библиотеки: страницы получают ILibraryService, а работает LibraryService
+            builder.Services.AddScoped<ILibraryService, LibraryService>();
 
             var app = builder.Build();
 
