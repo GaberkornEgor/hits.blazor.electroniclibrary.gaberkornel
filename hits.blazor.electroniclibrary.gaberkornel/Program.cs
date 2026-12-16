@@ -42,7 +42,7 @@ namespace hits.blazor.electroniclibrary.gaberkornel
                 .AddDefaultTokenProviders();
 
             builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
-            // Регистрируем сервис библиотеки: страницы получают ILibraryService, а работает LibraryService
+            //Регистрируем сервис библиотеки: страницы получают ILibraryService, а работает LibraryService
             builder.Services.AddScoped<ILibraryService, LibraryService>();
 
             var app = builder.Build();

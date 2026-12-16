@@ -1,0 +1,71 @@
+﻿@page "/authors"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@inject ILibraryService data
+@inject NavigationManager navigate
+
+<PageTitle>Авторы</PageTitle>
+
+<h1>Авторы</h1>
+
+<button class="btn btn-success mb-3" @onclick="AddAuthor">Новый автор</button>
+
+@if (message != null)
+{
+    <div class="alert alert-danger">@message</div>
+}
+
+@if (authors == null)
+{
+    <p>Загрузка...</p>
+}
+else
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>ФИО</th>
+                <th>Год рождения</th>
+                <th>Книг в каталоге</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in authors)
+            {
+                <tr>
+                    <td>@a.FullName</td>
+                    <td>@a.BirthYear</td>
+                    <td>@a.Books.Count</td>
+                    <td>
+                        <a class="btn btn-sm btn-secondary" href="authors/@a.Id">Изменить</a>
+                        <button class="btn btn-sm btn-danger" @onclick="async () => await DeleteAuthor(a.Id)">Удалить</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    List<Author>? authors;   //все авторы
+    string? message;         //сообщение об ошибке
+
+    protected override async Task OnInitializedAsync()
+    {
+        authors = await data.GetAuthorsAsync();
+    }
+
+    void AddAuthor()
+    {
+        navigate.NavigateTo("authors/add");
+    }
+
+    //Удаляет автора (если у него нет книг)
+    async Task DeleteAuthor(int id)
+    {
+        bool ok = await data.DeleteAuthorAsync(id);
+        message = ok ? null : "Нельзя удалить автора: у него есть книги в каталоге.";
+        authors = await data.GetAuthorsAsync();
+    }
+}

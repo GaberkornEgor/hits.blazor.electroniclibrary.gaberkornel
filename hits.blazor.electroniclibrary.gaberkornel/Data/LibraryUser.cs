@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Runtime.Serialization;
 
 namespace hits.blazor.electroniclibrary.gaberkornel.Data
 {
@@ -15,9 +16,10 @@ namespace hits.blazor.electroniclibrary.gaberkornel.Data
 
         public string Phone { get; set; } = "";
 
-        public DateTime RequsteredAt { get; set; }
+        public DateTime RegisteredAt { get; set; }
 
         //все выдачи этого читателя
+        [IgnoreDataMember] //Чтобы не было циклической ссылки при сериализации в JSON
         public List<Loan> Loans { get; set; } = new();
 
         //сколько книг выдано этому читателю в данный момент

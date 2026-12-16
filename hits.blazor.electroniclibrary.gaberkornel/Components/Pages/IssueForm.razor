@@ -1,0 +1,69 @@
+﻿@page "/books/{BookId:int}/issue"
+@attribute [Authorize]
+@inject ILibraryService data
+@inject NavigationManager navigate
+
+<PageTitle>Выдача книги</PageTitle>
+
+<h2>Выдача книги</h2>
+
+@if (book != null)
+{
+    <p>Книга: <b>@book.Title</b> (@book.Author.FullName). Свободно экземпляров: @book.AvailableCopies</p>
+
+    @* Если выдать нельзя (например, у читателя долг), показываем причину *@
+    @if (error != null)
+    {
+        <div class="alert alert-danger">@error</div>
+    }
+
+    <EditForm Model="Model" FormName="IssueForm" OnValidSubmit="ValidSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="form-group d-flex justify-content-between m-2">
+            <label class="col-form-label col-3">Читатель</label>
+            <InputSelect @bind-Value="Model!.LibraryUserId" class="form-select">
+                <option value="0">- выберите читателя -</option>
+                @foreach (var u in users)
+                {
+                    <option value="@u.Id">@u.FullName</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="m-2">
+            <button type="submit" class="btn btn-success">Выдать</button>
+            <a class="btn btn-secondary" href="">Отмена</a>
+        </div>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public int BookId { get; set; }   //Id книги из адреса
+
+    [SupplyParameterFromForm]
+    IssueModel? Model { get; set; }   //выбранный читатель
+
+    Book? book;                       //выдаваемая книга
+    List<LibraryUser> users = new();  //читатели для выпадающего списка
+    string? error;                    //причина отказа
+
+    protected override async Task OnInitializedAsync()
+    {
+        Model ??= new();
+        book = await data.GetBookAsync(BookId);
+        users = await data.GetUsersAsync();
+    }
+
+    //Пытаемся выдать книгу: при успехе возвращаемся в каталог, иначе показываем ошибку
+    async Task ValidSubmit()
+    {
+        error = await data.IssueBookAsync(BookId, Model!.LibraryUserId);
+        if (error == null)
+        {
+            navigate.NavigateTo("");
+        }
+    }
+}

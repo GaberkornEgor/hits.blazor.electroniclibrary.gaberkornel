@@ -1,0 +1,62 @@
+﻿@page "/authors/add"
+@page "/authors/{Id:int}"
+@attribute [Authorize]
+@inject ILibraryService data
+@inject NavigationManager navigate
+
+<PageTitle>Автор</PageTitle>
+
+@if (Author != null)
+{
+    <EditForm Model="Author" FormName="AuthorForm" OnValidSubmit="ValidSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <h2>@(Author.Id == 0 ? "Новый автор" : "Изменение автора")</h2>
+
+        <InputNumber @bind-Value="Author.Id" hidden />
+
+        <div class="form-group d-flex justify-content-between m-2">
+            <label class="col-form-label col-3">ФИО</label>
+            <InputText @bind-Value="Author.FullName" class="form-control" />
+        </div>
+        <div class="form-group d-flex justify-content-between m-2">
+            <label class="col-form-label col-3">Год рождения</label>
+            <InputNumber @bind-Value="Author.BirthYear" class="form-control" />
+        </div>
+
+        <div class="m-2">
+            <button type="submit" class="btn btn-success">Сохранить</button>
+            <a class="btn btn-secondary" href="authors">Отмена</a>
+        </div>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }   //Id из адреса; 0 - добавляем нового автора
+
+    [SupplyParameterFromForm]
+    Author? Author { get; set; }  //автор, которого редактирует форма
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Author == null)
+        {
+            Author = new();
+            if (Id != 0)
+            {
+                var old = await data.GetAuthorAsync(Id);
+                Author.Id = old.Id;
+                Author.FullName = old.FullName;
+                Author.BirthYear = old.BirthYear;
+            }
+        }
+    }
+
+    async Task ValidSubmit()
+    {
+        await data.SaveAuthorAsync(Author!);
+        navigate.NavigateTo("authors");
+    }
+}

@@ -290,10 +290,6 @@ namespace hits.blazor.electroniclibrary.gaberkornel.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Isbn")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -315,88 +311,80 @@ namespace hits.blazor.electroniclibrary.gaberkornel.Migrations
                         {
                             Id = 1,
                             AuthorId = 1,
-                            AvailableCopies = 0,
-                            Genre = "",
-                            Isbn = "",
+                            AvailableCopies = 1,
+                            Genre = "Роман-эпопея",
                             Title = "Война и мир",
-                            TotalCopies = 1,
+                            TotalCopies = 2,
                             Year = 1869
                         },
                         new
                         {
                             Id = 2,
                             AuthorId = 2,
-                            AvailableCopies = 0,
-                            Genre = "",
-                            Isbn = "",
+                            AvailableCopies = 1,
+                            Genre = "Роман",
                             Title = "Преступление и наказание",
-                            TotalCopies = 1,
+                            TotalCopies = 2,
                             Year = 1866
                         },
                         new
                         {
                             Id = 3,
                             AuthorId = 3,
-                            AvailableCopies = 0,
-                            Genre = "",
-                            Isbn = "",
+                            AvailableCopies = 2,
+                            Genre = "Роман в стихах",
                             Title = "Евгений Онегин",
-                            TotalCopies = 1,
+                            TotalCopies = 2,
                             Year = 1833
                         },
                         new
                         {
                             Id = 4,
                             AuthorId = 4,
-                            AvailableCopies = 0,
-                            Genre = "",
-                            Isbn = "",
+                            AvailableCopies = 2,
+                            Genre = "Пьеса",
                             Title = "Вишнёвый сад",
-                            TotalCopies = 1,
+                            TotalCopies = 2,
                             Year = 1904
                         },
                         new
                         {
                             Id = 5,
                             AuthorId = 5,
-                            AvailableCopies = 0,
-                            Genre = "",
-                            Isbn = "",
+                            AvailableCopies = 2,
+                            Genre = "Поэма",
                             Title = "Мёртвые души",
-                            TotalCopies = 1,
+                            TotalCopies = 2,
                             Year = 1842
                         },
                         new
                         {
                             Id = 6,
                             AuthorId = 1,
-                            AvailableCopies = 0,
-                            Genre = "",
-                            Isbn = "",
+                            AvailableCopies = 2,
+                            Genre = "Роман",
                             Title = "Анна Каренина",
-                            TotalCopies = 1,
+                            TotalCopies = 2,
                             Year = 1877
                         },
                         new
                         {
                             Id = 7,
                             AuthorId = 2,
-                            AvailableCopies = 0,
-                            Genre = "",
-                            Isbn = "",
+                            AvailableCopies = 2,
+                            Genre = "Роман",
                             Title = "Идиот",
-                            TotalCopies = 1,
+                            TotalCopies = 2,
                             Year = 1869
                         },
                         new
                         {
                             Id = 8,
                             AuthorId = 3,
-                            AvailableCopies = 0,
-                            Genre = "",
-                            Isbn = "",
+                            AvailableCopies = 2,
+                            Genre = "Исторический роман",
                             Title = "Капитанская дочка",
-                            TotalCopies = 1,
+                            TotalCopies = 2,
                             Year = 1836
                         });
                 });
@@ -421,7 +409,7 @@ namespace hits.blazor.electroniclibrary.gaberkornel.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("RequsteredAt")
+                    b.Property<DateTime>("RegisteredAt")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
@@ -435,7 +423,7 @@ namespace hits.blazor.electroniclibrary.gaberkornel.Migrations
                             Email = "ivanov@example.com",
                             FullName = "Иван Иванов Иванович",
                             Phone = "1234567890",
-                            RequsteredAt = new DateTime(2026, 9, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            RegisteredAt = new DateTime(2026, 9, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -443,7 +431,7 @@ namespace hits.blazor.electroniclibrary.gaberkornel.Migrations
                             Email = "petrov@example.com",
                             FullName = "Петр Петров Петрович",
                             Phone = "0987654321",
-                            RequsteredAt = new DateTime(2026, 9, 2, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            RegisteredAt = new DateTime(2026, 9, 2, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -451,7 +439,7 @@ namespace hits.blazor.electroniclibrary.gaberkornel.Migrations
                             Email = "sidorov@example.com",
                             FullName = "Сидоров Сидор Сидорович",
                             Phone = "1112223333",
-                            RequsteredAt = new DateTime(2026, 9, 3, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            RegisteredAt = new DateTime(2026, 9, 3, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         });
                 });
 
@@ -502,14 +490,6 @@ namespace hits.blazor.electroniclibrary.gaberkornel.Migrations
                             DueDate = new DateTime(2026, 9, 21, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             IssuedAt = new DateTime(2026, 9, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             LibraryUserId = 2
-                        },
-                        new
-                        {
-                            Id = 3,
-                            BookId = 3,
-                            DueDate = new DateTime(2026, 9, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IssuedAt = new DateTime(2026, 9, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            LibraryUserId = 3
                         });
                 });
 

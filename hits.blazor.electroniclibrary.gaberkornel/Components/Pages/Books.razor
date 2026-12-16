@@ -1,5 +1,6 @@
 ﻿@page "/"
 @rendermode InteractiveServer
+@attribute [Authorize]
 @inject ILibraryService data
 @inject NavigationManager navigate
 
@@ -7,10 +8,10 @@
 
 <h1>Каталог книг</h1>
 
-@* Строка поиска: ищем по названию, автору, жанру и ISBN *@
+@* Строка поиска: ищем по названию, автору, жанру *@
 <div class="row g-2 mb-3">
     <div class="col-md-5">
-        <input class="form-control" placeholder="Название, автор, жанр или ISBN" @bind="query" />
+        <input class="form-control" placeholder="Название, автор, жанр" @bind="query" />
     </div>
     <div class="col-md-auto pt-2">
         <input id="onlyAvailable" type="checkbox" class="form-check-input" @bind="onlyAvailable" />

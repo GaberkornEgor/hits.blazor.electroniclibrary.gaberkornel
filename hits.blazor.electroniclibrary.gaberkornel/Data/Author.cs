@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Runtime.Serialization;
 
 namespace hits.blazor.electroniclibrary.gaberkornel.Data
 {
@@ -13,6 +14,7 @@ namespace hits.blazor.electroniclibrary.gaberkornel.Data
         public int? BirthYear { get; set; }
 
         //Книги этого автора
+        [IgnoreDataMember] //Чтобы не было циклической ссылки при сериализации в JSON
         public List<Book> Books { get; set; } = new();
     }
 }

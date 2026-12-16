@@ -1,0 +1,74 @@
+﻿@page "/debts"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@inject ILibraryService data
+
+<PageTitle>Задолженности</PageTitle>
+
+<h1>Задолженности</h1>
+
+@if (debts == null)
+{
+    <p>Загрузка...</p>
+}
+else if (debts.Count == 0)
+{
+    <div class="alert alert-success">Просроченных книг нет.</div>
+}
+else
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Читатель</th>
+                <th>E-mail</th>
+                <th>Книга</th>
+                <th>Вернуть до</th>
+                <th>Просрочка</th>
+                <th>Штраф</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var d in debts)
+            {
+                <tr>
+                    <td>@d.LibraryUser.FullName</td>
+                    <td>@d.LibraryUser.Email</td>
+                    <td>@d.Book.Title</td>
+                    <td>@d.DueDate.ToString("dd.MM.yyyy")</td>
+                    <td>@d.DaysOverdue дн.</td>
+                    <td>@d.Fine руб.</td>
+                    <td><button class="btn btn-sm btn-success" @onclick="async () => await Return(d.Id)">Принять</button></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <p><b>Всего штрафов: @debts.Sum(d => d.Fine) руб.</b></p>
+}
+
+<p class="text-muted">
+    Правила: книга выдаётся на @LibraryRules.LoanDays дн., штраф @LibraryRules.FinePerDay руб. за каждый день просрочки.
+</p>
+
+@code {
+    List<Loan>? debts;   //просроченные и не возвращённые книги
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Load();
+    }
+
+    async Task Load()
+    {
+        debts = await data.GetDebtsAsync();
+    }
+
+    //Принимает книгу обратно (после этого долг исчезает)
+    async Task Return(int loanId)
+    {
+        await data.ReturnBookAsync(loanId);
+        await Load();
+    }
+}

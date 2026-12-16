@@ -1,0 +1,67 @@
+﻿@page "/users/add"
+@page "/users/{Id:int}"
+@attribute [Authorize]
+@inject ILibraryService data
+@inject NavigationManager navigate
+
+<PageTitle>Читатель</PageTitle>
+
+@if (User != null)
+{
+    <EditForm Model="User" FormName="UserForm" OnValidSubmit="ValidSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <h2>@(User.Id == 0 ? "Новый читатель" : "Изменение читателя")</h2>
+
+        <InputNumber @bind-Value="User.Id" hidden />
+
+        <div class="form-group d-flex justify-content-between m-2">
+            <label class="col-form-label col-3">ФИО</label>
+            <InputText @bind-Value="User.FullName" class="form-control" />
+        </div>
+        <div class="form-group d-flex justify-content-between m-2">
+            <label class="col-form-label col-3">E-mail</label>
+            <InputText @bind-Value="User.Email" class="form-control" />
+        </div>
+        <div class="form-group d-flex justify-content-between m-2">
+            <label class="col-form-label col-3">Телефон</label>
+            <InputText @bind-Value="User.Phone" class="form-control" />
+        </div>
+
+        <div class="m-2">
+            <button type="submit" class="btn btn-success">Сохранить</button>
+            <a class="btn btn-secondary" href="users">Отмена</a>
+        </div>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }          //Id из адреса; 0 - добавляем нового читателя
+
+    [SupplyParameterFromForm]
+    LibraryUser? User { get; set; }      //читатель, которого редактирует форма
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (User == null)
+        {
+            User = new();
+            if (Id != 0)
+            {
+                var old = await data.GetUserAsync(Id);
+                User.Id = old.Id;
+                User.FullName = old.FullName;
+                User.Email = old.Email;
+                User.Phone = old.Phone;
+            }
+        }
+    }
+
+    async Task ValidSubmit()
+    {
+        await data.SaveUserAsync(User!);
+        navigate.NavigateTo("users");
+    }
+}

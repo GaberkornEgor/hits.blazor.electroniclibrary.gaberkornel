@@ -1,0 +1,88 @@
+﻿@page "/loans"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@inject ILibraryService data
+
+<PageTitle>Выдачи</PageTitle>
+
+<h1>Выдачи книг</h1>
+
+<div class="mb-3">
+    <input id="onlyActive" type="checkbox" class="form-check-input" @bind="onlyActive" @bind:after="Load" />
+    <label for="onlyActive">Только книги на руках</label>
+</div>
+
+@if (loans == null)
+{
+    <p>Загрузка...</p>
+}
+else
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Книга</th>
+                <th>Читатель</th>
+                <th>Выдана</th>
+                <th>Вернуть до</th>
+                <th>Возвращена</th>
+                <th>Статус</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var l in loans)
+            {
+                <tr>
+                    <td>@l.Book.Title (@l.Book.Author.FullName)</td>
+                    <td>@l.LibraryUser.FullName</td>
+                    <td>@l.IssuedAt.ToString("dd.MM.yyyy")</td>
+                    <td>@l.DueDate.ToString("dd.MM.yyyy")</td>
+                    <td>@(l.ReturnedAt == null ? "-" : l.ReturnedAt.Value.ToString("dd.MM.yyyy"))</td>
+                    <td>
+                        @if (!l.IsActive)
+                        {
+                            <span>Возвращена</span>
+                        }
+                        else if (l.IsOverdue)
+                        {
+                            <span class="text-danger">Просрочена на @l.DaysOverdue дн.</span>
+                        }
+                        else
+                        {
+                            <span>На руках</span>
+                        }
+                    </td>
+                    <td>
+                        @if (l.IsActive)
+                        {
+                            <button class="btn btn-sm btn-success" @onclick="async () => await Return(l.Id)">Принять</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    List<Loan>? loans;       //выдачи для таблицы
+    bool onlyActive = true;  //показывать только книги, которые ещё на руках
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Load();
+    }
+
+    async Task Load()
+    {
+        loans = await data.GetLoansAsync(onlyActive);
+    }
+
+    //Принимает книгу обратно
+    async Task Return(int loanId)
+    {
+        await data.ReturnBookAsync(loanId);
+        await Load();
+    }
+}

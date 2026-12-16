@@ -1,0 +1,60 @@
+﻿@page "/users"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@inject ILibraryService data
+@inject NavigationManager navigate
+
+<PageTitle>Читатели</PageTitle>
+
+<h1>Читатели</h1>
+
+<button class="btn btn-success mb-3" @onclick="AddUser">Новый читатель</button>
+
+@if (users == null)
+{
+    <p>Загрузка...</p>
+}
+else
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>ФИО</th>
+                <th>E-mail</th>
+                <th>Телефон</th>
+                <th>Дата регистрации</th>
+                <th>На руках</th>
+                <th>Долг</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in users)
+            {
+                <tr>
+                    <td>@u.FullName</td>
+                    <td>@u.Email</td>
+                    <td>@u.Phone</td>
+                    <td>@u.RegisteredAt.ToString("dd.MM.yyyy")</td>
+                    <td>@u.ActiveLoansCount</td>
+                    <td>@(u.Debt > 0 ? u.Debt + " руб." : "-")</td>
+                    <td><a class="btn btn-sm btn-secondary" href="users/@u.Id">Изменить</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    List<LibraryUser>? users;   //все читатели
+
+    protected override async Task OnInitializedAsync()
+    {
+        users = await data.GetUsersAsync();
+    }
+
+    void AddUser()
+    {
+        navigate.NavigateTo("users/add");
+    }
+}

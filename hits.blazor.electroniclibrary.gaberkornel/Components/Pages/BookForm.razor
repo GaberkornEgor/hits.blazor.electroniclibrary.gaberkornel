@@ -1,0 +1,90 @@
+﻿@page "/books/add"
+@page "/books/{Id:int}"
+@attribute [Authorize]
+@inject ILibraryService data
+@inject NavigationManager navigate
+
+<PageTitle>Книга</PageTitle>
+
+@if (Book != null)
+{
+    <EditForm Model="Book" FormName="BookForm" OnValidSubmit="ValidSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <h2>@(Book.Id == 0 ? "Новая книга" : "Изменение книги")</h2>
+
+        @* Скрытое поле, чтобы Id не потерялся при отправке формы *@
+        <InputNumber @bind-Value="Book.Id" hidden />
+
+        <div class="form-group d-flex justify-content-between m-2">
+            <label class="col-form-label col-3">Название</label>
+            <InputText @bind-Value="Book.Title" class="form-control" />
+        </div>
+        <div class="form-group d-flex justify-content-between m-2">
+            <label class="col-form-label col-3">Автор</label>
+            <InputSelect @bind-Value="Book.AuthorId" class="form-select">
+                <option value="0">- выберите автора -</option>
+                @foreach (var a in authors)
+                {
+                    <option value="@a.Id">@a.FullName</option>
+                }
+            </InputSelect>
+        </div>
+        <div class="form-group d-flex justify-content-between m-2">
+            <label class="col-form-label col-3">Год</label>
+            <InputNumber @bind-Value="Book.Year" class="form-control" />
+        </div>
+        <div class="form-group d-flex justify-content-between m-2">
+            <label class="col-form-label col-3">Жанр</label>
+            <InputText @bind-Value="Book.Genre" class="form-control" />
+        </div>
+        <div class="form-group d-flex justify-content-between m-2">
+            <label class="col-form-label col-3">Экземпляров</label>
+            <InputNumber @bind-Value="Book.TotalCopies" class="form-control" />
+        </div>
+
+        <div class="m-2">
+            <button type="submit" class="btn btn-success">Сохранить</button>
+            <a class="btn btn-secondary" href="">Отмена</a>
+        </div>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }   //Id из адреса; 0 - значит добавляем новую книгу
+
+    [SupplyParameterFromForm]
+    Book? Book { get; set; }      //книга, которую редактирует форма
+
+    List<Author> authors = new(); //авторы для выпадающего списка
+
+    protected override async Task OnInitializedAsync()
+    {
+        authors = await data.GetAuthorsAsync();
+
+        if (Book == null)
+        {
+            Book = new() { Year = DateTime.Today.Year };
+            if (Id != 0)
+            {
+                //Изменение: подставляем в форму данные существующей книги
+                var old = await data.GetBookAsync(Id);
+                Book.Id = old.Id;
+                Book.Title = old.Title;
+                Book.AuthorId = old.AuthorId;
+                Book.Year = old.Year;
+                Book.Genre = old.Genre;
+                Book.TotalCopies = old.TotalCopies;
+            }
+        }
+    }
+
+    //Нажали "Сохранить" и данные корректны
+    async Task ValidSubmit()
+    {
+        await data.SaveBookAsync(Book!);
+        navigate.NavigateTo("");
+    }
+}

@@ -18,8 +18,7 @@ namespace hits.blazor.electroniclibrary.gaberkornel.Data.Services
                 query = query.Trim();
                 books = books.Where(b => b.Title.Contains(query)
                                       || b.Author.FullName.Contains(query)
-                                      || b.Genre.Contains(query)
-                                      || b.Isbn.Contains(query));
+                                      || b.Genre.Contains(query));
             }
 
             if (onlyAvailable)
@@ -55,7 +54,6 @@ namespace hits.blazor.electroniclibrary.gaberkornel.Data.Services
                 old.AuthorId = book.AuthorId;
                 old.Year = book.Year;
                 old.Genre = book.Genre;
-                old.Isbn = book.Isbn;
 
                 //Общее число не может стать меньше, чем книг на руках
                 old.TotalCopies = Math.Max(book.TotalCopies, onHands);
@@ -134,6 +132,7 @@ namespace hits.blazor.electroniclibrary.gaberkornel.Data.Services
         {
             if (user.Id == 0)
             {
+                user.RegisteredAt = DateTime.Today;
                 await context.LibraryUsers.AddAsync(user);
             }
             else
@@ -164,7 +163,7 @@ namespace hits.blazor.electroniclibrary.gaberkornel.Data.Services
                 return "Свободных экземпляров нет, все на руках.";
             }
 
-            // Нет ли у читателя просроченных книг
+            //Нет ли у читателя просроченных книг
             var today = DateTime.Today;
             bool hasDebt = await context.Loans.AnyAsync(l => l.LibraryUserId == userId
                                                           && l.ReturnedAt == null
@@ -174,14 +173,14 @@ namespace hits.blazor.electroniclibrary.gaberkornel.Data.Services
                 return "У читателя есть просроченная книга, выдача невозможна.";
             }
 
-            // Не слишком ли много книг на руках
+            //Не слишком ли много книг на руках
             int count = await context.Loans.CountAsync(l => l.LibraryUserId == userId && l.ReturnedAt == null);
             if (count >= LibraryRules.MaxLoans)
             {
                 return $"У читателя уже {LibraryRules.MaxLoans} книг на руках.";
             }
 
-            // Не выдана ли эта книга ему уже
+            //Не выдана ли эта книга ему уже
             bool alreadyHas = await context.Loans.AnyAsync(l => l.LibraryUserId == userId
                                                              && l.BookId == bookId
                                                              && l.ReturnedAt == null);
@@ -190,7 +189,7 @@ namespace hits.blazor.electroniclibrary.gaberkornel.Data.Services
                 return "Эта книга уже выдана данному читателю.";
             }
 
-            // Всё хорошо: уменьшаем число свободных экземпляров и создаём выдачу
+            //уменьшаем число свободных экземпляров и создаём выдачу
             book.AvailableCopies--;
             await context.Loans.AddAsync(new Loan
             {
@@ -203,7 +202,7 @@ namespace hits.blazor.electroniclibrary.gaberkornel.Data.Services
             return null;
         }
 
-        // Принимает книгу обратно
+        //Принимает книгу обратно
         public async Task ReturnBookAsync(int loanId)
         {
             var loan = await context.Loans.Include(l => l.Book).FirstAsync(l => l.Id == loanId);
